@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Treino Walace">
+<meta name="theme-color" content="#0D1117">
+<title>Treino Walace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0D1117;--sur:#131C28;--card:#1A2537;--bor:#243147;--acc:#FF6B35;--adim:rgba(255,107,53,.12);--teal:#4ECDC4;--tdim:rgba(78,205,196,.12);--txt:#E8EDF3;--mut:#5A6A7E;--grn:#4CAF50}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',-apple-system,sans-serif;min-height:100vh;padding-bottom:80px}
+
+/* HEADER */
+.hdr{background:var(--sur);border-bottom:1px solid var(--bor);position:sticky;top:0;z-index:100;overflow:hidden}
+.hdr-banner{position:relative;padding:14px 20px 0;overflow:hidden}
+.hdr-wm{font-family:'Oswald',system-ui,sans-serif;font-size:64px;font-weight:700;color:rgba(255,107,53,.06);letter-spacing:8px;text-transform:uppercase;line-height:1;pointer-events:none;position:absolute;top:2px;left:8px;white-space:nowrap;user-select:none}
+.hdr-ey{font-size:9px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--mut);margin-bottom:3px}
+.hdr-nm{font-family:'Oswald',system-ui,sans-serif;font-size:26px;font-weight:700;letter-spacing:3px;text-transform:uppercase;line-height:1.1;background:linear-gradient(100deg,#FF6B35 0%,#FFB085 55%,#FF6B35 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:14px}
+
+/* DAY TABS */
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;padding:8px 14px 10px;border-radius:8px 8px 0 0;color:var(--mut);cursor:pointer;background:transparent;border:none;font-family:'Inter',sans-serif;display:flex;flex-direction:column;align-items:center;gap:1px;transition:color .2s}
+.tab .dot{width:5px;height:5px;border-radius:50%;background:var(--teal);margin-bottom:2px;opacity:0}
+.tab.today .dot{opacity:1}
+.tab.active{color:var(--acc);background:var(--adim);border-bottom:2px solid var(--acc)}
+.tab .sht{font-size:14px;font-weight:700}
+.tab .lbl{font-size:9px;letter-spacing:.5px;text-transform:uppercase;opacity:.7}
+.chk{color:var(--teal);font-size:10px}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:0;right:0;background:var(--sur);border-top:1px solid var(--bor);display:flex;z-index:200;padding-bottom:env(safe-area-inset-bottom)}
+.bnav-btn{flex:1;padding:10px 0 12px;border:none;background:transparent;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font-family:'Inter',sans-serif;transition:color .2s}
+.bnav-btn.active{color:var(--acc)}
+.bnav-ic{font-size:20px}
+.bnav-lb{font-size:9px;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+
+/* CONTENT */
+.page{display:none;padding:20px 16px 20px}
+.page.active{display:block}
+
+/* WORKOUT PAGE */
+.wo-hdr{margin-bottom:22px}
+.wo-ey{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--acc);margin-bottom:5px}
+.wo-ti{font-family:'Oswald',system-ui,sans-serif;font-size:26px;font-weight:700;line-height:1.15}
+.sec{margin-bottom:22px}
+.sec-div{font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--mut);display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sec-div::after{content:'';flex:1;height:1px;background:var(--bor)}
+.ex{background:var(--card);border:1px solid var(--bor);border-radius:14px;padding:14px 16px;margin-bottom:10px;transition:border-color .3s,opacity .3s}
+.ex.done-all{opacity:.45;border-color:var(--teal)}
+.ex-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}
+.ex-nrow{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.ex-nm{font-weight:600;font-size:15px;line-height:1.3;flex:1}
+.ex.done-all .ex-nm{text-decoration:line-through;color:var(--mut)}
+.ex-ib{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--bor);background:var(--sur);color:var(--mut);font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'Oswald',sans-serif}
+.ex-ib:active{transform:scale(.88)}
+.ex-sp{font-family:'Oswald',system-ui,sans-serif;font-size:13px;font-weight:600;color:var(--mut);white-space:nowrap}
+.sets{display:flex;gap:8px;flex-wrap:wrap}
+.sb{width:46px;height:46px;border-radius:10px;border:2px solid var(--bor);background:var(--sur);color:var(--mut);font-family:'Oswald',system-ui,sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center}
+.sb:active{transform:scale(.92)}
+.sb.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.ic{background:var(--card);border:1px solid var(--bor);border-left:3px solid var(--acc);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.ic-nm{font-weight:600;font-size:15px}
+.ic-dt{font-size:13px;color:var(--mut);margin-top:4px}
+.dd-wrap{margin-top:8px;padding-bottom:4px}
+.dd-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:16px;border-radius:14px;border:2px dashed var(--bor);background:transparent;color:var(--mut);font-family:'Oswald',system-ui,sans-serif;font-size:15px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;transition:all .25s}
+.dd-btn.on{border-style:solid;border-color:var(--teal);background:rgba(78,205,196,.1);color:var(--teal)}
+
+/* PROGRESS FOOTER (treino only) */
+.pf{position:fixed;bottom:60px;left:0;right:0;background:var(--sur);border-top:1px solid var(--bor);padding:8px 20px 10px;z-index:50}
+.pf-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.pf-lbl{font-size:12px;color:var(--mut)}
+.pf-pct{font-family:'Oswald',system-ui,sans-serif;font-size:15px;font-weight:700;color:var(--acc)}
+.pf-tr{height:4px;background:var(--bor);border-radius:3px;overflow:hidden}
+.pf-fi{height:100%;background:linear-gradient(90deg,var(--acc),#FF9E70);border-radius:3px;transition:width .4s ease}
+
+/* DIET PAGE */
+.diet-day-info{background:var(--card);border:1px solid var(--bor);border-radius:12px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.diet-day-ic{font-size:22px}
+.diet-day-tx{font-size:13px;color:var(--mut)}
+.diet-day-tx strong{color:var(--txt);display:block;font-size:15px;margin-bottom:2px}
+.meal-card{background:var(--card);border:1px solid var(--bor);border-radius:14px;padding:16px;margin-bottom:12px}
+.meal-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.meal-ic{font-size:22px}
+.meal-title{font-family:'Oswald',system-ui,sans-serif;font-size:17px;font-weight:700;color:var(--txt)}
+.meal-time{font-size:11px;color:var(--mut);margin-top:1px}
+.meal-items{display:flex;flex-direction:column;gap:6px}
+.meal-item{display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:1.4}
+.meal-dot{width:6px;height:6px;border-radius:50%;background:var(--acc);flex-shrink:0;margin-top:5px}
+.meal-tip{background:rgba(78,205,196,.08);border:1px solid rgba(78,205,196,.2);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:12px;color:var(--teal);line-height:1.5}
+
+/* WATER PAGE */
+.water-hero{display:flex;flex-direction:column;align-items:center;padding:20px 0 10px;gap:6px}
+.water-ring-wrap{position:relative;width:200px;height:200px;margin:10px 0}
+.water-ring-wrap svg{transform:rotate(-90deg)}
+.wrbg{fill:none;stroke:var(--sur);stroke-width:14}
+.wrfg{fill:none;stroke:var(--teal);stroke-width:14;stroke-linecap:round;stroke-dasharray:534;stroke-dashoffset:534;transition:stroke-dashoffset .5s ease}
+.water-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.water-liters{font-family:'Oswald',system-ui,sans-serif;font-size:48px;font-weight:700;color:var(--teal);line-height:1}
+.water-goal{font-size:12px;color:var(--mut);letter-spacing:1px}
+.water-glasses{font-size:13px;color:var(--txt);margin-top:2px}
+.water-add-btn{width:72px;height:72px;border-radius:50%;background:var(--teal);border:none;color:#0D1117;font-size:32px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(78,205,196,.35);transition:transform .15s,opacity .15s;margin:16px 0 8px}
+.water-add-btn:active{transform:scale(.92);opacity:.85}
+.water-add-label{font-size:12px;color:var(--mut);letter-spacing:.5px;margin-bottom:20px}
+.water-glasses-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 20px;margin-bottom:20px}
+.wg{width:36px;height:36px;border-radius:8px;background:var(--sur);border:1.5px solid var(--bor);display:flex;align-items:center;justify-content:center;font-size:18px;transition:all .3s}
+.wg.filled{background:var(--tdim);border-color:var(--teal)}
+.water-reset{background:transparent;border:1px solid var(--bor);color:var(--mut);padding:10px 24px;border-radius:10px;font-size:13px;cursor:pointer;margin-top:4px}
+.water-meta{font-size:13px;color:var(--mut);text-align:center;margin-top:8px}
+.water-congrats{background:rgba(78,205,196,.1);border:1px solid rgba(78,205,196,.3);border-radius:14px;padding:16px;margin:0 0 16px;text-align:center;display:none}
+.water-congrats.show{display:block}
+.water-congrats-txt{font-family:'Oswald',system-ui,sans-serif;font-size:18px;font-weight:700;color:var(--teal)}
+
+/* TIMER */
+.tov{position:fixed;inset:0;background:rgba(9,13,19,.97);z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;opacity:0;pointer-events:none;transition:opacity .25s}
+.tov.on{opacity:1;pointer-events:all}
+.t-lbl{font-family:'Oswald',system-ui,sans-serif;font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--mut)}
+.t-exnm{font-family:'Oswald',system-ui,sans-serif;font-size:18px;font-weight:600;color:var(--txt);text-align:center;padding:0 30px;min-height:24px}
+.rw{position:relative;width:220px;height:220px}
+.rw svg{transform:rotate(-90deg)}
+.rbg{fill:none;stroke:var(--sur);stroke-width:10}
+.rpr{fill:none;stroke:var(--acc);stroke-width:10;stroke-linecap:round;stroke-dasharray:628.3;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear,stroke .5s}
+.rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.t-num{font-family:'Oswald',system-ui,sans-serif;font-size:70px;font-weight:700;color:var(--txt);line-height:1}
+.t-un{font-size:13px;color:var(--mut);letter-spacing:1px;margin-top:2px}
+.dtog{display:flex;gap:8px}
+.db{padding:9px 22px;border-radius:8px;border:2px solid var(--bor);background:transparent;color:var(--mut);font-family:'Oswald',system-ui,sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:all .15s}
+.db.on{border-color:var(--acc);color:var(--acc);background:var(--adim)}
+.tact{display:flex;gap:12px}
+.tbtn{padding:13px 30px;border-radius:12px;border:none;font-family:'Oswald',system-ui,sans-serif;font-size:16px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer}
+.tbtn:active{opacity:.8}
+.tsk{background:var(--card);color:var(--txt);border:1px solid var(--bor)}
+.tst{background:var(--acc);color:#fff}
+
+/* GUIDE */
+.gov{position:fixed;inset:0;background:rgba(9,13,19,.92);z-index:400;display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .25s}
+.gov.on{opacity:1;pointer-events:all}
+.gsh{background:var(--sur);border:1px solid var(--bor);border-radius:20px 20px 0 0;width:100%;max-height:86vh;overflow-y:auto;padding:0 0 44px;transform:translateY(40px);transition:transform .3s}
+.gov.on .gsh{transform:translateY(0)}
+.ghdl{width:36px;height:4px;background:var(--bor);border-radius:2px;margin:14px auto 0}
+.ghdr{display:flex;justify-content:space-between;align-items:flex-start;padding:16px 20px 14px;border-bottom:1px solid var(--bor);gap:12px}
+.gti{font-family:'Oswald',system-ui,sans-serif;font-size:20px;font-weight:700;color:var(--txt);line-height:1.2;flex:1}
+.gcl{width:32px;height:32px;border-radius:50%;border:1px solid var(--bor);background:var(--card);color:var(--mut);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.gbdy{padding:20px 20px 0}
+.ytb{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:14px;border-radius:12px;background:#FF0000;border:none;color:#fff;font-family:'Oswald',system-ui,sans-serif;font-size:16px;font-weight:700;cursor:pointer;text-decoration:none;margin-bottom:22px}
+.ytb:active{opacity:.8}
+.gsec{margin-bottom:22px}
+.gsel{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--acc);margin-bottom:10px}
+.gmus{display:flex;flex-wrap:wrap;gap:6px}
+.mtag{padding:4px 12px;border-radius:20px;background:var(--adim);border:1px solid rgba(255,107,53,.3);color:var(--acc);font-size:12px;font-weight:600}
+.gstps{display:flex;flex-direction:column;gap:10px}
+.gstp{display:flex;gap:12px;align-items:flex-start}
+.snum{width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;font-family:'Oswald',system-ui,sans-serif;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.stxt{font-size:14px;line-height:1.55;color:var(--txt)}
+.gerrs{display:flex;flex-direction:column;gap:8px}
+.gerr{background:var(--card);border-radius:10px;padding:10px 12px;border-left:3px solid #FF2D2D;font-size:13px;line-height:1.5;color:var(--txt)}
+.gdca{background:rgba(78,205,196,.08);border:1px solid rgba(78,205,196,.25);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.55;color:var(--teal)}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-banner">
+    <div class="hdr-wm">WALACE</div>
+    <div class="hdr-ey">💪 Meu Treino</div>
+    <div class="hdr-nm">Walace</div>
+  </div>
+  <div class="tabs" id="tabs" style="display:none"></div>
+</div>
+
+<!-- TREINO PAGE -->
+<div class="page active" id="pg-treino">
+  <div id="cnt"></div>
+</div>
+
+<!-- DIETA PAGE -->
+<div class="page" id="pg-dieta">
+  <div id="diet-cnt"></div>
+</div>
+
+<!-- AGUA PAGE -->
+<div class="page" id="pg-agua">
+  <div class="water-hero">
+    <div style="font-family:'Oswald',sans-serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--mut)">💧 Hidratação do Dia</div>
+    <div class="water-ring-wrap">
+      <svg width="200" height="200" viewBox="0 0 200 200">
+        <circle class="wrbg" cx="100" cy="100" r="85"/>
+        <circle class="wrfg" id="wrfg" cx="100" cy="100" r="85"/>
+      </svg>
+      <div class="water-center">
+        <div class="water-liters" id="wliters">0,0</div>
+        <div class="water-goal">de 2,5L</div>
+        <div class="water-glasses" id="wglasses">0 copos</div>
+      </div>
+    </div>
+    <div class="water-congrats" id="wcongrats">
+      <div style="font-size:28px;margin-bottom:4px">🎉</div>
+      <div class="water-congrats-txt">Meta atingida!</div>
+      <div style="font-size:13px;color:var(--mut);margin-top:4px">Excelente, Walace! Continue assim.</div>
+    </div>
+    <button class="water-add-btn" onclick="addWater()">+</button>
+    <div class="water-add-label">Toque para registrar 1 copo (250ml)</div>
+    <div class="water-glasses-row" id="wglassrow"></div>
+    <button class="water-reset" onclick="resetWater()">Zerar o dia</button>
+    <div class="water-meta" id="wmeta">Faltam 2,5L para a meta</div>
+  </div>
+</div>
+
+<!-- PROGRESS FOOTER -->
+<div class="pf" id="pf" style="display:none">
+  <div class="pf-meta">
+    <span class="pf-lbl" id="pflbl"></span>
+    <span class="pf-pct" id="pfpct"></span>
+  </div>
+  <div class="pf-tr"><div class="pf-fi" id="pffi" style="width:0%"></div></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bnav">
+  <button class="bnav-btn active" id="bn-treino" onclick="showPage('treino')">
+    <span class="bnav-ic">🏋️</span>
+    <span class="bnav-lb">Treino</span>
+  </button>
+  <button class="bnav-btn" id="bn-dieta" onclick="showPage('dieta')">
+    <span class="bnav-ic">🥗</span>
+    <span class="bnav-lb">Dieta</span>
+  </button>
+  <button class="bnav-btn" id="bn-agua" onclick="showPage('agua')">
+    <span class="bnav-ic">💧</span>
+    <span class="bnav-lb">Água</span>
+  </button>
+</div>
+
+<!-- TIMER -->
+<div class="tov" id="tov">
+  <div class="t-lbl">⏱ Descanso</div>
+  <div class="t-exnm" id="texnm"></div>
+  <div class="rw">
+    <svg width="220" height="220" viewBox="0 0 220 220">
+      <circle class="rbg" cx="110" cy="110" r="100"/>
+      <circle class="rpr" id="rpr" cx="110" cy="110" r="100"/>
+    </svg>
+    <div class="rc">
+      <div class="t-num" id="tnum">60</div>
+      <div class="t-un">seg</div>
+    </div>
+  </div>
+  <div class="dtog">
+    <button class="db on" onclick="setDur(60)">60s</button>
+    <button class="db" onclick="setDur(75)">75s</button>
+    <button class="db" onclick="setDur(90)">90s</button>
+  </div>
+  <div class="tact">
+    <button class="tbtn tsk" onclick="skipT()">Pular</button>
+    <button class="tbtn tst" onclick="stopT()">Parar</button>
+  </div>
+</div>
+
+<!-- GUIDE -->
+<div class="gov" id="gov" onclick="closeG(event)">
+  <div class="gsh">
+    <div class="ghdl"></div>
+    <div class="ghdr">
+      <div class="gti" id="gti"></div>
+      <button class="gcl" onclick="closeGB()">✕</button>
+    </div>
+    <div class="gbdy" id="gbdy"></div>
+  </div>
+</div>
+
+<script>
+// ─── GUIDES ───────────────────────────────────────────────────────────────────
+const G={'Supino reto':{m:['Peitoral maior','Tríceps','Deltóide anterior'],p:['Deite no banco, pés firmes no chão, olhos abaixo da barra.','Pegue a barra um pouco mais larga que os ombros.','Desça controlado até tocar levemente o peitoral.','Empurre para cima em linha reta, expirando no esforço.','No topo não trave os cotovelos.'],e:['Levantar os quadris do banco','Quicar a barra no peito','Cotovelos muito abertos'],d:'Imagine dobrar a barra ao puxar — ativa melhor o peitoral.',y:'supino+reto+academia+execucao'},
+'Supino inclinado com halteres':{m:['Peitoral superior','Tríceps','Deltóide anterior'],p:['Banco a 30–45 graus. Halteres nas coxas.','Role os halteres até os ombros ao deitar.','Pressione acima do peito com palmas para frente.','Desça controlado até cotovelos abaixo do banco.','Empurre de volta sem bater os halteres.'],e:['Banco acima de 45° vira exercício de ombros','Halteres caindo rápido','Sem amplitude completa'],d:'30–35° maximizam o peitoral clavicular.',y:'supino+inclinado+halteres+tecnica'},
+'Crucifixo máquina':{m:['Peitoral maior','Deltóide anterior'],p:['Alças na altura do peitoral.','Costas totalmente apoiadas.','Abra os braços até sentir o alongamento.','Junte como se abraçasse uma árvore.','Contração de 1 segundo no fechamento.'],e:['Abrir demais — desconforto no ombro','Soltar o encosto','Usar impulso do corpo'],d:'Priorize a contração interna do peitoral ao fechar.',y:'crucifixo+maquina+execucao+peitoral'},
+'Desenvolvimento de ombros':{m:['Deltóide','Trapézio','Tríceps'],p:['Sentado ou em pé, pés na largura dos ombros.','Halteres na altura dos ombros, cotovelos a 90°.','Pressione para cima sem travar.','Desça controlado.','Core contraído durante todo o movimento.'],e:['Arquear a lombar','Halteres muito à frente','Descer menos que 90°'],d:'Contraia o abdômen como se fosse levar um soco.',y:'desenvolvimento+ombros+halteres+tecnica'},
+'Elevação lateral':{m:['Deltóide lateral'],p:['Em pé com halteres leves, palmas para dentro.','Eleve lateralmente até a altura dos ombros.','Polegar levemente para baixo no topo.','Desça lentíssimo.','Sem balanço do tronco.'],e:['Elevar acima dos ombros','Halteres pesados demais','Subir rápido'],d:'Bem feita com 5kg vale mais que mal feita com 12.',y:'elevacao+lateral+halteres+correto'},
+'Tríceps na polia':{m:['Tríceps'],p:['Polia alta, fique próximo.','Cotovelos colados ao corpo e fixos.','Empurre para baixo até extensão total.','Na corda: abra as pontas para fora no final.','Suba devagar.'],e:['Abrir os cotovelos','Inclinar demais para frente','Sem extensão completa'],d:'Cotovelo fixo como pivô. Se mover, reduza o peso.',y:'triceps+polia+corda+execucao'},
+'Tríceps francês':{m:['Tríceps (cabeça longa)'],p:['Sentado ou deitado, halter acima da cabeça.','Cotovelos fixos apontando para cima.','Desça o peso atrás da cabeça.','Estenda de volta sem travar.','Cotovelos sempre paralelos.'],e:['Mover os cotovelos','Peso excessivo','Não descer completamente'],d:'A cabeça longa só trabalha com ombro flexionado.',y:'triceps+frances+execucao+correto'},
+'Prancha':{m:['Reto abdominal','Transverso','Glúteos'],p:['Antebraços no chão, cotovelos abaixo dos ombros.','Pernas estendidas, pontas dos pés.','Linha reta da cabeça ao calcanhar.','Contraia abdômen, glúteos e quadríceps.','Respiração constante.'],e:['Quadril em A (alto)','Quadril em U (baixo)','Prender a respiração'],d:'Imagine um copo de água nas costas.',y:'prancha+abdominal+execucao+correta'},
+'Puxada frente':{m:['Grande dorsal','Bíceps','Rombóides'],p:['Joelheiras ajustadas para travar os quadris.','Barra mais larga que os ombros, pegada pronada.','Incline 10–15° e puxe até o queixo.','Puxe com os cotovelos, não com as mãos.','Suba devagar.'],e:['Puxar atrás da cabeça','Balançar o tronco','Soltar rápido'],d:'Imagine enfiar os cotovelos nos bolsos.',y:'puxada+frente+execucao+dorsal'},
+'Remada baixa':{m:['Grande dorsal','Rombóides','Trapézio','Bíceps'],p:['Pés na plataforma, joelhos levemente flexionados.','Braços estendidos, costas retas.','Puxe ao abdômen, cotovelos para trás.','Junte as escápulas — 1 segundo.','Estenda controlado.'],e:['Arredondar as costas','Balanço do tronco','Não retrair as escápulas'],d:'Aperte um lápis entre as omoplatas no final.',y:'remada+baixa+maquina+execucao'},
+'Remada unilateral':{m:['Grande dorsal','Rombóides','Bíceps'],p:['Joelho e mão opostos apoiados no banco.','Coluna paralela ao chão.','Halter com braço estendido.','Puxe ao quadril, cotovelo para trás e cima.','Devagar. Quadril sem rotação.'],e:['Girar o quadril','Cotovelo para fora','Braço sem extensão completa'],d:'O cotovelo deve frolar o tronco.',y:'remada+unilateral+halteres+costas'},
+'Pulldown':{m:['Grande dorsal','Rombóides','Bíceps'],p:['Polia alta, barra reta ou triângulo.','Pegada pronada, braços estendidos.','Puxe até a altura do peito.','Contração por 1 segundo.','Suba devagar.'],e:['Puxar com bíceps','Tronco balançando','Sem extensão completa'],d:'Use straps para não limitar o exercício pela pegada.',y:'pulldown+polia+dorsal+execucao'},
+'Rosca direta':{m:['Bíceps','Braquiorradial'],p:['Em pé, palmas para frente.','Cotovelos colados e fixos.','Flexione até os ombros.','Contraia no topo por 1 segundo.','Desça lento.'],e:['Cotovelos para frente','Balançar o tronco','Descer rápido'],d:'Desça em 3 tempos — bíceps cresce mais.',y:'rosca+direta+barra+execucao+correta'},
+'Rosca alternada':{m:['Bíceps','Braquiorradial','Braquial'],p:['Um halter em cada mão ao lado do corpo.','Flexione um braço girando o pulso.','Palma começa para dentro, termina para cima.','Desça controlado enquanto sobe o outro.','Cotovelo fixo.'],e:['Não supinar o pulso','Dois braços juntos','Balançar o tronco'],d:'A supinação no topo é onde o bíceps contrai totalmente.',y:'rosca+alternada+halteres+supinacao'},
+'Rosca martelo':{m:['Braquiorradial','Bíceps','Braquial'],p:['Halteres ao lado, palmas para dentro.','Flexione sem girar o pulso.','Até o antebraço paralelo ao chão.','Desça controlado.','Pode fazer junto ou alternado.'],e:['Girar o pulso','Inclinar o tronco','Muito rápido'],d:'Desenvolve espessura do braço. Use com a rosca direta.',y:'rosca+martelo+execucao+tecnica'},
+'Elevação de pernas':{m:['Reto abdominal inferior','Flexores do quadril'],p:['Deitado, braços ao lado ou sob o glúteo.','Pernas juntas, leve flexão nos joelhos.','Eleve até 90°.','Desça devagar sem encostar.','Lombar pressionada contra o chão.'],e:['Lombar arcando','Soltar rápido','Dobrar demais os joelhos'],d:'Quanto mais perto do chão sem encostar, mais efetivo.',y:'elevacao+de+pernas+abdominal+inferior'},
+'Prancha lateral':{m:['Oblíquos','Quadrado lombar','Glúteo médio'],p:['De lado, apoio no antebraço.','Eleve o quadril em linha reta.','Pés empilhados ou um à frente.','Contraia os oblíquos.','Repita para o outro lado.'],e:['Quadril afundando','Apoio no ombro sem contrair','Prender a respiração'],d:'Levante a perna de cima para progredir.',y:'prancha+lateral+execucao+obliquo'},
+'Agachamento livre':{m:['Quadríceps','Glúteos','Posteriores','Eretores'],p:['Barra nos trapézios. Pés na largura dos ombros.','Desça como se fosse sentar atrás.','Coxas paralelas ao chão ou abaixo.','Peito aberto, coluna neutra.','Empurre o chão para subir.'],e:['Joelhos caindo para dentro','Calcanhares levantando','Arredondar a lombar'],d:'Olhe para um ponto fixo levemente acima.',y:'agachamento+livre+execucao+correto+barra'},
+'Leg press':{m:['Quadríceps','Glúteos','Posteriores'],p:['Costas e glúteos apoiados.','Pés na largura dos ombros.','Destrave e desça até 90°.','Empurre sem travar os joelhos.','Joelhos alinhados com os pés.'],e:['Glúteos saindo do assento','Travar os joelhos','Descer demais'],d:'Joelhos colapsando para dentro: reduza o peso.',y:'leg+press+45+graus+execucao+tecnica'},
+'Stiff':{m:['Posteriores','Glúteos','Eretores'],p:['Em pé, barra ou halteres à frente.','Leve flexão nos joelhos, incline para frente.','Desça próximo às pernas sentindo o alongamento.','Pare no limite da mobilidade.','Suba estendendo os quadris.'],e:['Arredondar a lombar','Dobrar muito os joelhos','Passar da mobilidade'],d:'O movimento parte do quadril — empurre o bumbum para trás.',y:'stiff+posterior+de+coxa+execucao'},
+'Mesa flexora':{m:['Posteriores','Gastrocnêmio'],p:['Deitado de bruços, joelhos no eixo.','Coxim no terço inferior da perna.','Traga os calcanhares ao glúteo.','Segure 1 segundo no topo.','Desça lento.'],e:['Levantar os quadris','Descer rápido','Coxim no meio da perna'],d:'Excêntrico de 3–4 segundos é muito eficaz.',y:'mesa+flexora+execucao+posterior+coxa'},
+'Cadeira extensora':{m:['Quadríceps'],p:['Costas apoiadas, joelhos no eixo.','Coxim no terço inferior.','Estenda sem travar.','Segure 1 segundo.','Desça lento.'],e:['Travar os joelhos','Impulso do tronco','Descer rápido'],d:'Melhor após agachamento ou leg press.',y:'cadeira+extensora+quadriceps+execucao'},
+'Panturrilha em pé':{m:['Gastrocnêmio','Sóleo'],p:['Plataforma elevada, calcanhares fora.','Desça abaixo da plataforma.','Suba nas pontas dos pés ao máximo.','Segure 1–2 segundos.','Desça devagar.'],e:['Não descer abaixo da plataforma','Subir com impulso','Amplitude incompleta'],d:'Use amplitude máxima e pausa no topo.',y:'panturrilha+em+pe+execucao+amplitude'},
+'Panturrilha sentado':{m:['Sóleo'],p:['Joelhos a 90°, almofada nas coxas.','Desça para bom alongamento.','Suba ao máximo.','Pause 1–2 segundos.','Desça devagar.'],e:['Peso excessivo','Sem pausa no topo','Amplitude incompleta'],d:'20 reps com amplitude valem mais que 10 sem.',y:'panturrilha+sentado+soleo+execucao'}};
+
+// ─── WORKOUTS ─────────────────────────────────────────────────────────────────
+const WO={
+  0:{n:'Domingo',s:'Dom',tp:'rest',ic:'🌙',ti:'Descanso Ativo',secs:[{nm:null,its:[{t:'i',n:'Caminhada leve de 30–45 min',d:'Ou descanso completo, dependendo de como estiver se sentindo.'}]}]},
+  1:{n:'Segunda',s:'Seg',tp:'cardio',ic:'🚶',ti:'Cardio',secs:[{nm:null,its:[{t:'i',n:'Caminhada rápida ou bicicleta',d:'40 a 50 minutos'},{t:'i',n:'Alongamento',d:'5 minutos'}]}]},
+  2:{n:'Terça',s:'Ter',tp:'cardio',ic:'🚲',ti:'Cardio',secs:[{nm:null,its:[{t:'i',n:'Cardio — caminhada, bicicleta ou elíptico',d:'40 a 50 minutos'},{t:'i',n:'Mobilidade (opcional)',d:'5 a 10 minutos'}]}]},
+  3:{n:'Quarta',s:'Qua',tp:'push',ic:'💥',ti:'PUSH — Peito, Ombros e Tríceps',secs:[{nm:'Musculação',its:[{t:'e',n:'Supino reto',s:4,r:'8–10'},{t:'e',n:'Supino inclinado com halteres',s:3,r:'10–12'},{t:'e',n:'Crucifixo máquina',s:3,r:'12–15'},{t:'e',n:'Desenvolvimento de ombros',s:3,r:'8–10'},{t:'e',n:'Elevação lateral',s:3,r:'15'},{t:'e',n:'Tríceps na polia',s:3,r:'12'},{t:'e',n:'Tríceps francês',s:3,r:'12'}]},{nm:'Abdômen',its:[{t:'e',n:'Prancha',s:3,r:'40s cada'}]}]},
+  4:{n:'Quinta',s:'Qui',tp:'cardio',ic:'🏃',ti:'Cardio',secs:[{nm:null,its:[{t:'i',n:'Caminhada rápida, bicicleta ou elíptico',d:'40 a 50 minutos'}]}]},
+  5:{n:'Sexta',s:'Sex',tp:'pull',ic:'🔥',ti:'PULL — Costas e Bíceps',secs:[{nm:'Musculação',its:[{t:'e',n:'Puxada frente',s:4,r:'8–10'},{t:'e',n:'Remada baixa',s:4,r:'10'},{t:'e',n:'Remada unilateral',s:3,r:'10'},{t:'e',n:'Pulldown',s:3,r:'12'},{t:'e',n:'Rosca direta',s:3,r:'10'},{t:'e',n:'Rosca alternada',s:3,r:'12'},{t:'e',n:'Rosca martelo',s:3,r:'12'}]},{nm:'Abdômen',its:[{t:'e',n:'Elevação de pernas',s:3,r:'15'},{t:'e',n:'Prancha lateral',s:3,r:'30s por lado'}]}]},
+  6:{n:'Sábado',s:'Sáb',tp:'legs',ic:'🦵',ti:'LEGS — Pernas',secs:[{nm:'Musculação',its:[{t:'e',n:'Agachamento livre',s:4,r:'8'},{t:'e',n:'Leg press',s:4,r:'12'},{t:'e',n:'Stiff',s:3,r:'10'},{t:'e',n:'Mesa flexora',s:3,r:'12'},{t:'e',n:'Cadeira extensora',s:3,r:'15'},{t:'e',n:'Panturrilha em pé',s:4,r:'20'},{t:'e',n:'Panturrilha sentado',s:3,r:'20'}]},{nm:'Finalizando',its:[{t:'i',n:'Caminhada leve (se bem recuperado)',d:'10 a 15 minutos'}]}]}
+};
+
+// Presencial = Seg(1), Ter(2), Qui(4)
+const PRESENCIAL=[1,2,4];
+
+// ─── DIETA ────────────────────────────────────────────────────────────────────
+function getDiet(day){
+  const plans={
+    1:{ // Segunda - Cardio presencial
+      label:'Cardio · Presencial',
+      meals:[
+        {ic:'☀️',title:'Café da Manhã',time:'Antes de sair',items:['Banana (1 unidade)','2 ovos mexidos','Água — 1 copo antes de tudo'],tip:'Coma pelo menos 30 min antes do cardio.'},
+        {ic:'🍽️',title:'Almoço',time:'~12h — Restaurante',items:['Frango grelhado (prioridade)','Arroz + feijão (porção pequena)','Salada de alface, tomate e pepino','Evite frituras e refrigerante'],tip:'Monte o prato: salada primeiro, depois proteína, por último o carboidrato.'},
+        {ic:'🍎',title:'Tarde',time:'Se sentir fome',items:['Maçã (1 unidade)','Ou nada — respeite a semaglutida'],tip:'Se não sentir fome, não force.'},
+        {ic:'🌙',title:'Jantar',time:'20h–21h',items:['Omelete (2 ovos) com tomate','Salada de alface com pepino','Tempere com limão e azeite'],tip:'Leve e sem carne vermelha — evita a azia.'}
+      ]
+    },
+    2:{ // Terça - Cardio presencial
+      label:'Cardio · Presencial',
+      meals:[
+        {ic:'☀️',title:'Café da Manhã',time:'Antes de sair',items:['Banana (1 unidade)','2 ovos cozidos','Água — 1 copo']},
+        {ic:'🍽️',title:'Almoço',time:'~12h — Restaurante',items:['Peixe grelhado ou frango','Salada variada à vontade','Arroz + feijão (moderado)','Evite massa e fritura'],tip:'Peixe é mais leve que frango e excelente para emagrecimento.'},
+        {ic:'🍎',title:'Tarde',time:'Se sentir fome',items:['Manga ou pera (1 unidade)'],tip:'Frutas com fibra ajudam na saciedade.'},
+        {ic:'🌙',title:'Jantar',time:'20h–21h',items:['Sopa leve de abóbora com chuchu','Tempere com sal e ervas','Porção pequena — só para não dormir com fome'],tip:'Sopa de legumes é ideal: nutritiva, leve e fácil de fazer.'}
+      ]
+    },
+    3:{ // Quarta - PUSH (home)
+      label:'Musculação PUSH · Home',
+      meals:[
+        {ic:'☀️',title:'Café da Manhã',time:'Antes do treino',items:['Banana (1 unidade)','2 ovos mexidos','Água — 2 copos'],tip:'Banana antes do treino dá energia para o push. Coma 30–40 min antes.'},
+        {ic:'💪',title:'Pós-Treino',time:'Logo após o treino',items:['Iogurte natural simples (1 pote)','Ou mais 1 fruta (maçã ou manga)'],tip:'Proteína pós-treino ajuda na recuperação do peito, ombros e tríceps.'},
+        {ic:'🍽️',title:'Almoço',time:'~12h — Em casa',items:['Arroz + feijão','Frango grelhado ou cozido (1 filé)','Vagem ou chuchu refogado','Salada de alface e tomate'],tip:'Hoje é dia pesado — pode comer um pouco mais no almoço.'},
+        {ic:'🍎',title:'Tarde',time:'Se sentir fome',items:['Maçã ou pera'],tip:''},
+        {ic:'🌙',title:'Jantar',time:'20h–21h',items:['Omelete (2–3 ovos) com tomate','Salada de pepino e alface','Tempere com limão'],tip:'Proteína no jantar ajuda na recuperação muscular durante o sono.'}
+      ]
+    },
+    4:{ // Quinta - Cardio presencial
+      label:'Cardio · Presencial',
+      meals:[
+        {ic:'☀️',title:'Café da Manhã',time:'Antes de sair',items:['Banana (1 unidade)','2 ovos (qualquer preparo)','Água']},
+        {ic:'🍽️',title:'Almoço',time:'~12h — Restaurante',items:['Frango grelhado ou assado','Feijão + pouco arroz','Salada à vontade','Beterraba se tiver — ótima para resistência'],tip:'Beterraba melhora o desempenho no cardio. Aproveite se tiver no restaurante.'},
+        {ic:'🍎',title:'Tarde',time:'Se sentir fome',items:['Maçã ou pera (1 unidade)']},
+        {ic:'🌙',title:'Jantar',time:'20h–21h',items:['Frango desfiado (sobra do almoço ou rápido de fazer)','Salada de beterraba cozida com alface','Fio de azeite'],tip:'Reaproveitar frango economiza tempo e dinheiro.'}
+      ]
+    },
+    5:{ // Sexta - PULL (home)
+      label:'Musculação PULL · Home',
+      meals:[
+        {ic:'☀️',title:'Café da Manhã',time:'Antes do treino',items:['Banana (1 unidade)','2 ovos mexidos ou estrelados','Água — 2 copos'],tip:'Carboidrato da banana + proteína dos ovos = combustível perfeito para o pull.'},
+        {ic:'💪',title:'Pós-Treino',time:'Logo após o treino',items:['Manga ou maçã (1 unidade)','Ou iogurte natural'],tip:'Costas e bíceps pedem recuperação — não pule o pós-treino.'},
+        {ic:'🍽️',title:'Almoço',time:'~12h — Em casa',items:['Arroz + feijão','2 ovos cozidos ou frango','Quiabo ou giló refogado','Salada simples'],tip:'Giló e quiabo são leves e nutritivos — ótimos para o processo de emagrecimento.'},
+        {ic:'🍎',title:'Tarde',time:'Se sentir fome',items:['Fruta da estação (manga, maçã ou pera)']},
+        {ic:'🌙',title:'Jantar',time:'20h–21h',items:['Sopa leve de batata doce com chuchu','Tempere com ervas e sal','Porção pequena'],tip:'Batata doce no jantar fornece energia de liberação lenta — ajuda no sono e recuperação.'}
+      ]
+    },
+    6:{ // Sábado - LEGS (home) - dia mais pesado
+      label:'Musculação LEGS · Home',
+      meals:[
+        {ic:'☀️',title:'Café da Manhã',time:'Antes do treino',items:['Banana (1 unidade)','2 ovos mexidos','Água — 2 copos'],tip:'Dia de perna é o treino mais puxado. Não treina em jejum!'},
+        {ic:'💪',title:'Pós-Treino',time:'Logo após o treino',items:['Iogurte natural + banana','Ou maçã + 1 ovo cozido'],tip:'Dia de perna exige mais recuperação — refeição pós-treino é essencial.'},
+        {ic:'🍽️',title:'Almoço',time:'~12h — Em casa',items:['Arroz + feijão (pode comer um pouco mais hoje)','Frango grelhado (1 filé grande)','Batata doce cozida (substitui parte do arroz)','Salada de repolho com tomate'],tip:'Hoje pode comer um pouco mais — o treino de perna gasta muito mais energia.'},
+        {ic:'🍎',title:'Tarde',time:'Se sentir fome',items:['Maçã ou pera','Se fez caminhada extra: banana também']},
+        {ic:'🌙',title:'Jantar',time:'20h–21h',items:['Omelete (3 ovos) com tomate e repolho','Salada de alface com pepino','Tempere com limão e azeite'],tip:'Omelete com legumes: rápido, barato e cheio de proteína para a recuperação.'}
+      ]
+    },
+    0:{ // Domingo - Descanso
+      label:'Descanso Ativo',
+      meals:[
+        {ic:'☀️',title:'Café da Manhã',time:'Sem pressa hoje',items:['Banana ou maçã (1 unidade)','1–2 ovos (mais leve que nos dias de treino)','Água'],tip:'Domingo é descanso — café mais leve, sem precisar correr.'},
+        {ic:'🍽️',title:'Almoço',time:'~12h',items:['Salada completa (alface, tomate, pepino, beterraba)','Proteína magra: ovo cozido ou frango','Feijão (sem arroz ou pouco arroz)'],tip:'Dia de descanso = menos carboidrato. O corpo gasta menos energia, então precisa de menos.'},
+        {ic:'🍎',title:'Tarde',time:'Se sentir fome',items:['Fruta (qualquer uma da semana)','Ou chá sem açúcar']},
+        {ic:'🌙',title:'Jantar',time:'Sem pressa',items:['Sopa de legumes variados (abóbora, chuchu, batata inglesa)','Leve e nutritiva','Porção pequena'],tip:'Semana que vem tem mais treino. Descanso e boa alimentação hoje fazem diferença amanhã.'}
+      ]
+    }
+  };
+  return plans[day]||plans[0];
+}
+
+function renderDiet(day){
+  const w=WO[day];
+  const plan=getDiet(day);
+  let h='<div class="diet-day-info">';
+  h+='<div class="diet-day-ic">'+w.ic+'</div>';
+  h+='<div class="diet-day-tx"><strong>'+w.n+'</strong>'+plan.label+'</div>';
+  h+='</div>';
+  plan.meals.forEach(m=>{
+    h+='<div class="meal-card">';
+    h+='<div class="meal-header"><div class="meal-ic">'+m.ic+'</div><div><div class="meal-title">'+m.title+'</div><div class="meal-time">'+m.time+'</div></div></div>';
+    h+='<div class="meal-items">'+m.items.map(i=>'<div class="meal-item"><div class="meal-dot"></div><div>'+i+'</div></div>').join('')+'</div>';
+    if(m.tip)h+='<div class="meal-tip">💡 '+m.tip+'</div>';
+    h+='</div>';
+  });
+  document.getElementById('diet-cnt').innerHTML=h;
+}
+
+// ─── WATER ────────────────────────────────────────────────────────────────────
+const GLASS=250; // ml per glass
+const GOAL=2500; // ml
+const TOTAL_GLASSES=Math.ceil(GOAL/GLASS); // 10
+let waterMl=0;
+try{
+  const wd=localStorage.getItem('water_date');
+  const today2=new Date().toDateString();
+  if(wd===today2) waterMl=parseInt(localStorage.getItem('water_ml')||'0');
+}catch(e){}
+
+function saveWater(){try{localStorage.setItem('water_date',new Date().toDateString());localStorage.setItem('water_ml',waterMl);}catch(e){}}
+
+function addWater(){
+  if(waterMl>=GOAL*1.5)return;
+  waterMl+=GLASS;
+  saveWater();
+  updateWater();
+  if(navigator.vibrate)navigator.vibrate(40);
+}
+
+function resetWater(){waterMl=0;saveWater();updateWater();}
+
+function updateWater(){
+  const glasses=Math.floor(waterMl/GLASS);
+  const liters=(waterMl/1000).toFixed(1).replace('.',',');
+  const pct=Math.min(1,waterMl/GOAL);
+  const circ=534;
+  document.getElementById('wliters').textContent=liters;
+  document.getElementById('wglasses').textContent=glasses+' copo'+(glasses!==1?'s':'');
+  document.getElementById('wrfg').style.strokeDashoffset=circ*(1-pct);
+  // Color shift
+  const color=pct>=1?'#4CAF50':'#4ECDC4';
+  document.getElementById('wrfg').style.stroke=color;
+  document.getElementById('wliters').style.color=color;
+  // Glasses row
+  let gr='';
+  for(let i=0;i<TOTAL_GLASSES;i++)gr+='<div class="wg'+(i<glasses?' filled':'')+'">💧</div>';
+  document.getElementById('wglassrow').innerHTML=gr;
+  // Meta text
+  const rem=Math.max(0,GOAL-waterMl);
+  const remL=(rem/1000).toFixed(1).replace('.',',');
+  document.getElementById('wmeta').textContent=rem>0?'Faltam '+remL+'L para a meta':'Meta diária atingida! 🎉';
+  // Congrats
+  document.getElementById('wcongrats').classList.toggle('show',pct>=1);
+}
+
+// ─── PAGE NAVIGATION ──────────────────────────────────────────────────────────
+function showPage(pg){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.bnav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('pg-'+pg).classList.add('active');
+  document.getElementById('bn-'+pg).classList.add('active');
+  const tabs=document.getElementById('tabs');
+  const pf=document.getElementById('pf');
+  if(pg==='treino'){tabs.style.display='flex';pf.style.display=pfVisible?'block':'none';}
+  else if(pg==='dieta'||pg==='agua'){tabs.style.display='flex';pf.style.display='none';}
+  else{tabs.style.display='none';pf.style.display='none';}
+  if(pg==='dieta')renderDiet(activeDay);
+  if(pg==='agua')updateWater();
+}
+let pfVisible=false;
+
+// ─── WORKOUT ──────────────────────────────────────────────────────────────────
+const TL={cardio:'Cardio',push:'Musculação · Push',pull:'Musculação · Pull',legs:'Musculação · Legs',rest:'Descanso'};
+const today=new Date().getDay();
+let activeDay=today,tDur=60,tSec=0,tInt=null;
+const done={};
+let dayDone={};
+try{dayDone=JSON.parse(localStorage.getItem('wd')||'{}');}catch(e){}
+const C=628.3;
+
+function setDur(s){tDur=s;document.querySelectorAll('.db').forEach(b=>b.classList.toggle('on',parseInt(b.textContent)===s));if(tInt){clearInterval(tInt);tSec=s;td(s,s);tick();}}
+function startT(nm){document.getElementById('texnm').textContent=nm;tSec=tDur;if(tInt)clearInterval(tInt);document.getElementById('tov').classList.add('on');td(tSec,tDur);tick();if(navigator.vibrate)navigator.vibrate(80);}
+function tick(){tInt=setInterval(()=>{tSec--;td(tSec,tDur);if(tSec<=0){clearInterval(tInt);tInt=null;beep();if(navigator.vibrate)navigator.vibrate([200,100,200]);closeT();}},1000);}
+function td(c,tot){document.getElementById('tnum').textContent=Math.max(0,c);const p=Math.max(0,c)/tot,r=document.getElementById('rpr');r.style.strokeDashoffset=C*(1-p);r.style.stroke=p>.35?'#FF6B35':'#FF2D2D';}
+function skipT(){clearInterval(tInt);tInt=null;closeT();}
+function stopT(){skipT();}
+function closeT(){document.getElementById('tov').classList.remove('on');}
+function beep(){try{const x=new(window.AudioContext||window.webkitAudioContext)();[0,.18,.36].forEach(d=>{const o=x.createOscillator(),g=x.createGain();o.connect(g);g.connect(x.destination);o.frequency.value=880;o.type='sine';g.gain.setValueAtTime(.35,x.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,x.currentTime+d+.18);o.start(x.currentTime+d);o.stop(x.currentTime+d+.18);});}catch(e){}}
+
+function openG(nm){
+  document.getElementById('gti').textContent=nm;
+  const g=G[nm];
+  if(!g){document.getElementById('gbdy').innerHTML='<p style="color:var(--mut);padding:20px 0">Instruções não disponíveis.</p>';document.getElementById('gov').classList.add('on');return;}
+  const yt='https://www.youtube.com/results?search_query='+encodeURIComponent(g.y||nm);
+  document.getElementById('gbdy').innerHTML=
+    '<a class="ytb" href="'+yt+'" target="_blank" rel="noopener">▶ Ver vídeo no YouTube</a>'+
+    '<div class="gsec"><div class="gsel">Músculos</div><div class="gmus">'+g.m.map(m=>'<span class="mtag">'+m+'</span>').join('')+'</div></div>'+
+    '<div class="gsec"><div class="gsel">Como executar</div><div class="gstps">'+g.p.map((p,i)=>'<div class="gstp"><div class="snum">'+(i+1)+'</div><div class="stxt">'+p+'</div></div>').join('')+'</div></div>'+
+    (g.e.length?'<div class="gsec"><div class="gsel">Erros comuns</div><div class="gerrs">'+g.e.map(e=>'<div class="gerr">⚠️ '+e+'</div>').join('')+'</div></div>':'')+
+    (g.d?'<div class="gsec"><div class="gsel">Dica</div><div class="gdca">💡 '+g.d+'</div></div>':'');
+  document.getElementById('gov').classList.add('on');
+}
+function closeG(e){if(e&&e.target!==document.getElementById('gov'))return;closeGB();}
+function closeGB(){document.getElementById('gov').classList.remove('on');}
+
+function toggleSet(day,ei,si,nm){const k=day+'-'+ei+'-'+si;if(done[k])delete done[k];else{done[k]=true;startT(nm);}renderDay(day);}
+function toggleDD(day){if(dayDone[day])delete dayDone[day];else dayDone[day]=true;try{localStorage.setItem('wd',JSON.stringify(dayDone));}catch(e){}renderTabs();renderDay(day);}
+
+function countP(day){const w=WO[day];let tot=0,nd=0;if(!w)return{tot,nd};let ei=0;w.secs.forEach(s=>s.its.forEach(it=>{if(it.t==='e'){tot+=it.s;for(let i=0;i<it.s;i++)if(done[day+'-'+ei+'-'+i])nd++;ei++;}}));return{tot,nd};}
+
+function renderDay(day){
+  const w=WO[day],el=document.getElementById('cnt');
+  if(!w){el.innerHTML='';return;}
+  let h='<div class="wo-hdr"><div class="wo-ey">'+w.ic+' '+(TL[w.tp]||'')+'</div><div class="wo-ti">'+w.ti+'</div></div>';
+  let ei=0;
+  w.secs.forEach(sec=>{
+    h+='<div class="sec">';
+    if(sec.nm)h+='<div class="sec-div">'+sec.nm+'</div>';
+    sec.its.forEach(it=>{
+      if(it.t==='i'){
+        h+='<div class="ic"><div class="ic-nm">'+it.n+'</div>'+(it.d?'<div class="ic-dt">'+it.d+'</div>':'')+'</div>';
+      }else if(it.t==='e'){
+        const mi=ei,sf=it.n.replace(/'/g,"\\'");
+        let ad=true,sh='';
+        for(let i=0;i<it.s;i++){const dk=!!done[day+'-'+mi+'-'+i];if(!dk)ad=false;sh+='<button class="sb'+(dk?' on':'')+'" onclick="toggleSet('+day+','+mi+','+i+',\''+sf+'\')">'+  (dk?'✓':(i+1))+'</button>';}
+        h+='<div class="ex'+(ad?' done-all':'')+'"><div class="ex-top"><div class="ex-nrow"><div class="ex-nm">'+it.n+'</div><button class="ex-ib" onclick="openG(\''+sf+'\')">?</button></div><div class="ex-sp">'+it.s+'×'+it.r+'</div></div><div class="sets">'+sh+'</div></div>';
+        ei++;
+      }
+    });
+    h+='</div>';
+  });
+  const dd=!!dayDone[day];
+  h+='<div class="dd-wrap"><button class="dd-btn'+(dd?' on':'')+'" onclick="toggleDD('+day+')">'+(dd?'✓ Treino concluído — toque para desmarcar':'Marcar treino como concluído')+'</button></div>';
+  el.innerHTML=h;
+  const{tot,nd}=countP(day),pf=document.getElementById('pf');
+  pfVisible=tot>0;
+  if(tot>0){pf.style.display='block';const pct=Math.round(nd/tot*100);document.getElementById('pflbl').textContent=nd+' de '+tot+' séries';document.getElementById('pfpct').textContent=pct+'%';document.getElementById('pffi').style.width=pct+'%';}
+  else pf.style.display='none';
+}
+
+function renderTabs(){
+  const el=document.getElementById('tabs');
+  el.innerHTML=[1,2,3,4,5,6,0].map(d=>{
+    const w=WO[d],ac=d===activeDay,td2=d===today,dd=!!dayDone[d];
+    return '<button class="tab'+(ac?' active':'')+(td2?' today':'')+'" onclick="sw('+d+')">'+'<span class="dot"></span>'+'<span class="sht">'+w.s+(dd?' <span class="chk">✓</span>':'')+'</span>'+'<span class="lbl">'+(td2?'Hoje':w.ic)+'</span></button>';
+  }).join('');
+}
+
+function sw(d){activeDay=d;renderTabs();renderDay(d);renderDiet(d);window.scrollTo(0,0);}
+
+// INIT
+renderTabs();
+renderDay(activeDay);
+updateWater();
+setTimeout(function(){try{var a=document.querySelector('.tab.active');if(a)a.scrollIntoView({inline:'center',behavior:'smooth'});}catch(e){}},80);
+</script>
+</body>
+</html>
